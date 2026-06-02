@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PURO DELITO | Heladería Disruptiva Marbella</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root {
+            --red: #FF0000;
+            --black: #0A0A0A;
+            --dark-gray: #161616;
+            --light-gray: #1F1F1F;
+            --white: #FFFFFF;
+            --neon-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+            --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            --transition-smooth: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--red);
+            border-radius: 2px;
+        }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--black);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        .preloader-logo {
+            width: 100px;
+            height: 100px;
+            color: var(--red);
+            animation: pulse 1.5s infinite;
+        }
+        .preloader-text {
+            font-family: 'Anton', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 4px;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 0px var(--red)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 15px var(--red)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 0px var(--red)); }
+        }
+
+        /* --- NUEVO SECTOR: POP-UP Y CONTROLES DE NOTICIAS (ESTILO BRUTALISTA) --- */
+        .news-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 5000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .news-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .news-box {
+            background: #111111;
+            border: 4px solid var(--white);
+            box-shadow: 15px 15px 0px var(--red);
+            max-width: 550px;
+            width: 100%;
+            padding: 40px 30px;
+            position: relative;
+            transform: scale(0.85) skewX(-2deg);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .news-modal.active .news-box {
+            transform: scale(1) skewX(0deg);
+        }
+
+        .news-close {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            background: var(--red);
+            color: var(--white);
+            border: 3px solid var(--white);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px var(--white);
+            transition: var(--transition-fast);
+        }
+
+        .news-close:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 10px var(--red);
+            background: var(--white);
+            color: var(--black);
+        }
+
+        .news-tag {
+            background: var(--red);
+            color: var(--white);
+            font-family: 'Anton', sans-serif;
+            padding: 4px 12px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: inline-block;
+            margin-bottom: 20px;
+            transform: rotate(-2deg);
+            box-shadow: 3px 3px 0 var(--white);
+        }
+
+        .news-box h3 {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            line-height: 0.95;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            color: var(--white);
+        }
+
+        .news-box h3 span {
+            color: var(--red);
+            display: block;
+            text-shadow: 3px 3px 0px var(--white);
+        }
+
+        .news-content {
+            font-size: 1.1rem;
+            color: #DDDDDD;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            border-left: 3px solid var(--red);
+            padding-left: 15px;
+        }
+
+        .news-action-btn {
+            background: var(--white);
+            color: var(--black);
+            font-family: 'Anton', sans-serif;
+            font-size: 1.2rem;
+            padding: 14px 28px;
+            border: none;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px var(--red);
+            transition: var(--transition-fast);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .news-action-btn:hover {
+            background: var(--red);
+            color: var(--white);
+            box-shadow: 6px 6px 0px var(--white);
+        }
+
+        /* Botón disparador permanente en la esquina inferior */
+        .news-trigger-float {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: var(--red);
+            color: var(--white);
+            border: 2px solid var(--white);
+            padding: 12px 20px;
+            font-family: 'Anton', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            z-index: 4000;
+            box-shadow: 5px 5px 0px var(--white);
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .news-trigger-float:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px var(--white);
+            background: var(--white);
+            color: var(--red);
+        }
+
+        .news-trigger-float .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--white);
+            border-radius: 50%;
+            display: inline-block;
+            animation: dotPulse 1.2s infinite;
+        }
+
+        @keyframes dotPulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- HERO & PARALLAX --- */
+        .hero-container {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(10,10,10,0.4) 0%, rgba(10,10,10,1) 95%);
+            padding: 120px 20px 60px 20px;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 130%;
+            background: radial-gradient(circle at 50% 50%, var(--dark-gray) 0%, var(--black) 100%);
+            z-index: -2;
+            transform: translateY(0);
+            will-change: transform;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            z-index: -1;
+        }
+
+        /* --- NAVIGATION --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: var(--transition-smooth);
+        }
+
+        header.scrolled {
+            padding: 15px 5%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 0, 0, 0.2);
+        }
+
+        .logo-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--white);
+        }
+
+        .logo-nav svg {
+            width: 45px;
+            height: 45px;
+            color: var(--red);
+            transition: var(--transition-fast);
+        }
+
+        .logo-nav:hover svg {
+            transform: rotate(-10deg) scale(1.1);
+        }
+
+        .logo-title {
+            font-family: 'Anton', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .logo-title span { color: var(--red); }
+
+        nav { display: flex; gap: 35px; }
+
+        nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            transition: var(--transition-fast);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background-color: var(--red);
+            transition: var(--transition-fast);
+        }
+
+        nav a:hover::after { width: 100%; }
+        nav a:hover { color: var(--red); text-shadow: var(--neon-shadow); }
+
+        .nav-btn {
+            background: var(--red);
+            color: var(--white);
+            padding: 10px 22px;
+            font-weight: 700;
+            border: 2px solid var(--red);
+            box-shadow: 4px 4px 0px var(--white);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            background: transparent;
+            color: var(--red);
+            box-shadow: 0px 0px 15px var(--red);
+            transform: translate(2px, 2px);
+        }
+
+        /* --- HERO CONTENT --- */
+        .hero-content { text-align: center; max-width: 1100px; z-index: 10; width: 100%; }
+
+        .hero-badge {
+            background: var(--red);
+            color: var(--white);
+            padding: 6px 16px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 25px;
+            transform: skewX(-10deg);
+            box-shadow: 3px 3px 0 var(--white);
+        }
+
+        .hero-content h1 {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(3.5rem, 10vw, 11rem);
+            line-height: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        .hero-content h1 .glitch-text {
+            color: transparent;
+            -webkit-text-stroke: 2px var(--white);
+            display: block;
+            font-size: clamp(2.5rem, 10vw, 8rem);
+        }
+
+        .hero-content h1 .solid-text {
+            color: var(--red);
+            display: block;
+            text-shadow: 4px 4px 0px var(--white);
+        }
+
+        .hero-desc {
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            max-width: 650px;
+            margin: 0 auto 40px auto;
+            font-weight: 300;
+            color: #CCCCCC;
+            line-height: 1.5;
+        }
+
+        .hero-actions { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+
+        .btn-primary, .btn-secondary {
+            font-family: 'Anton', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            padding: 15px 40px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: var(--transition-fast);
+            min-width: 200px;
+        }
+
+        .btn-primary {
+            background: var(--red);
+            color: var(--white);
+            border: none;
+            box-shadow: 6px 6px 0px var(--white);
+        }
+        .btn-primary:hover { box-shadow: 0px 0px 25px var(--red); transform: scale(1.05); }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--white);
+            border: 3px solid var(--white);
+        }
+        .btn-secondary:hover { background: var(--white); color: var(--black); box-shadow: 0px 0px 20px rgba(255,255,255,0.4); }
+
+        /* --- MARQUEE --- */
+        .marquee-container {
+            background: var(--red);
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 15px 0;
+            border-top: 3px solid var(--white);
+            border-bottom: 3px solid var(--white);
+            transform: rotate(-1.5deg) scale(1.02);
+            z-index: 20;
+            position: relative;
+        }
+
+        .marquee-content { display: inline-block; animation: marquee 25s linear infinite; }
+        .marquee-content span { font-family: 'Anton', sans-serif; font-size: 2.5rem; color: var(--white); text-transform: uppercase; padding-right: 50px; }
+
+        @keyframes marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+
+        /* --- MANIFIESTO & VERTICAL VIDEO --- */
+        .section-padding { padding: 100px 5%; }
+        .manifesto-grid { display: grid; grid-template-columns: 1fr; gap: 50px; align-items: center; max-width: 1200px; margin: 0 auto; }
+
+        @media (min-width: 968px) { .manifesto-grid { grid-template-columns: 1fr 1fr; gap: 80px; } }
+
+        .manifesto-text h2 { font-family: 'Anton', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 0.95; margin-bottom: 30px; text-transform: uppercase; }
+        .manifesto-text h2 span { color: var(--red); display: block; }
+        .manifesto-text p { font-size: 1.15rem; line-height: 1.7; color: #BBBBBB; margin-bottom: 25px; }
+
+        .manifesto-visual {
+            background: var(--dark-gray);
+            border: 4px solid var(--red);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 9 / 16;
+            box-shadow: 15px 15px 0px rgba(255, 0, 0, 0.15);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .manifesto-visual video { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
+
+        .video-custom-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .video-btn {
+            background: rgba(10, 10, 10, 0.75);
+            border: 2px solid var(--white);
+            color: var(--white);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition-fast);
+            backdrop-filter: blur(4px);
+        }
+
+        .video-btn:hover {
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: var(--neon-shadow);
+            transform: scale(1.1);
+        }
+
+        .stamp-badge {
+            position: absolute;
+            top: 20px;
+            right: 15px;
+            background: var(--white);
+            color: var(--black);
+            font-weight: 900;
+            padding: 8px 15px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transform: rotate(5deg);
+            border: 2px solid var(--red);
+            z-index: 5;
+        }
+
+        /* --- CARTA --- */
+        .section-title-center { text-align: center; margin-bottom: 60px; padding: 0 20px; }
+        .section-title-center h2 { font-family: 'Anton', sans-serif; font-size: clamp(3rem, 7vw, 5rem); text-transform: uppercase; line-height: 0.9; }
+        .section-title-center h2 span { -webkit-text-stroke: 1px var(--white); color: transparent; }
+
+        .menu-board { background: #111111; border: 3px solid #222222; border-top: 10px solid var(--red); max-width: 900px; margin: 0 auto; padding: clamp(20px, 4vw, 40px); box-shadow: 0px 30px 60px rgba(0,0,0,0.8); }
+        .menu-board-header { border-bottom: 2px dashed #333333; padding-bottom: 25px; margin-bottom: 40px; text-align: center; }
+        .menu-board-header h3 { font-family: 'Anton', sans-serif; font-size: 2.5rem; letter-spacing: 4px; }
+        
+        .menu-grid-sections { 
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+        @media(min-width: 768px) {
+            .menu-grid-sections { grid-template-columns: 1fr 1fr; }
+        }
+
+        .menu-category-block { display: flex; flex-direction: column; }
+        .menu-category-title { font-family: 'Anton', sans-serif; font-size: 1.6rem; color: var(--red); letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase; display: flex; align-items: center; gap: 15px; }
+        .menu-category-title::after { content: ''; flex-grow: 1; height: 2px; background: rgba(255,0,0,0.2); }
+
+        .menu-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; transition: var(--transition-fast); padding: 5px 0; gap: 15px; }
+        .menu-item:hover { transform: translateX(8px); color: var(--red); }
+        .item-name { font-size: 1.15rem; font-weight: 700; text-transform: uppercase; }
+        .item-price { font-family: 'Anton', sans-serif; font-size: 1.3rem; background: var(--light-gray); padding: 2px 10px; border-left: 3px solid var(--red); white-space: nowrap; }
+        .menu-item:hover .item-price { background: var(--red); color: var(--white); }
+
+        .extra-box { margin-top: 40px; background: var(--dark-gray); border: 1px solid #333; padding: 25px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 20px; text-align: center; }
+        .extra-item { border-bottom: 1px solid #222; padding-bottom: 15px; }
+        @media(min-width: 576px) { .extra-item { border-bottom: none; border-right: 1px solid #222; padding-bottom: 0; } .extra-item:last-child { border-right: none; } }
+        .extra-name { font-size: 0.9rem; text-transform: uppercase; color: #888; margin-bottom: 5px; }
+        .extra-price { font-family: 'Anton', sans-serif; font-size: 1.3rem; color: var(--red); }
+
+        /* --- HORARIOS Y UBICACIÓN --- */
+        .grid-split { display: grid; grid-template-columns: 1fr; gap: 40px; max-width: 1200px; margin: 0 auto; }
+        @media (min-width: 968px) { .grid-split { grid-template-columns: 1.1fr 0.9fr; } }
+
+        .hours-card { background: var(--dark-gray); border: 3px solid var(--white); padding: clamp(25px, 4vw, 45px); box-shadow: 12px 12px 0px var(--red); }
+        .hours-card h2, .location-card h2 { font-family: 'Anton', sans-serif; font-size: 2.5rem; letter-spacing: 2px; margin-bottom: 20px; }
+        .hours-table { width: 100%; border-collapse: collapse; }
+        .hours-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #222; font-size: 1.1rem; gap: 10px; }
+        .day-name { font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+        .day-name::before { content: ''; width: 8px; height: 8px; background: var(--red); display: inline-block; box-shadow: 0 0 8px var(--red); flex-shrink: 0; }
+        .time-range { text-align: right; }
+
+        .location-card { background: #000; border: 3px solid var(--light-gray); padding: clamp(25px, 4vw, 45px); display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
+        .address-text { font-size: 1.3rem; line-height: 1.5; }
+        .address-text span { color: var(--red); font-weight: 700; }
+
+        .map-mock { 
+            background: #111; 
+            border: 2px solid var(--red); 
+            height: 300px; 
+            position: relative; 
+            overflow: hidden;
+            width: 100%;
+        }
+        .map-mock iframe {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            border: 0;
+            filter: grayscale(1) invert(0.92) contrast(1.2);
+        }
+        .map-btn { width: 100%; text-align: center; display: block; text-decoration: none; }
+
+        /* --- FOOTER --- */
+        footer { padding: 60px 5% 30px 5%; text-align: center; border-top: 1px solid #222; }
+        .footer-logo { width: 60px; height: 60px; color: var(--red); margin: 0 auto 20px auto; }
+        .footer-socials { display: flex; justify-content: center; gap: 25px; margin-bottom: 40px; }
+        .footer-socials a { color: var(--white); font-size: 1.8rem; transition: var(--transition-fast); }
+        .footer-socials a:hover { color: var(--red); transform: scale(1.2) rotate(10deg); }
+        .footer-copy { font-size: 0.85rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- BREAKPOINTS RESPONSIVE --- */
+        @media (max-width: 968px) {
+            header { padding: 15px 5%; background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(8px); }
+            nav { display: none; }
+            footer {padding-bottom: 80px;}
+        }
+
+        @media (max-width: 480px) {
+            .hero-actions { flex-direction: column; width: 100%; }
+            .btn-primary, .btn-secondary { width: 100%; }
+            .menu-board { padding: 15px; }
+            .hours-row { font-size: 1rem; padding: 12px 0; }
+            .logo-title { font-size: 1.4rem; }
+            .nav-btn { padding: 8px 14px; font-size: 0.8rem; }
+            .news-trigger-float { bottom: 15px; right: 15px; padding: 10px 15px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="preloader">
+        <div class="preloader-logo">
+            <svg viewBox="0 0 100 100">
+                <rect x="25" y="32" width="45" height="8" fill="currentColor"/>
+                <rect x="25" y="58" width="45" height="8" fill="currentColor"/>
+                <rect x="62" y="32" width="8" height="34" fill="currentColor"/>
+                <path d="M 64,18 L 27,82 L 34,86 L 71,22 Z" fill="currentColor"/>
+            </svg>
+        </div>
+        <div class="preloader-text">Cargando Delito...</div>
+    </div>
+
+    <div class="news-modal" id="newsModal">
+        <div class="news-box">
+            <div class="news-close" id="closeNews"><i class="fas fa-times"></i></div>
+            <div class="news-tag">⚠️ ALERTA DE DELITO</div>
+            <h3>¡NUEVO SABOR<span>Y SORTEO!</span></h3>
+            <div class="news-content">
+                <p>Acabamos de lanzar nuestro nuevo sabor criminal <span style="color: #FF0000; font-weight: bold   ;">DUBAI BLANCO</span> y estamos sorteando 5 tarrinas de 1 Litro en Instagram. No seas inocente y ve a participar antes de que volemos el stock.</p>
+            </div>
+            <a href="https://www.instagram.com/purodelito/" target="_blank" class="news-action-btn">
+                <i class="fab fa-instagram"></i> Reclamar mi Delito
+            </a>
+        </div>
+    </div>
+
+    <button class="news-trigger-float" id="openNews">
+        <span class="pulse-dot"></span> ⚠️ Última hora
+    </button>
+
+    <header id="navbar">
+        <a href="#" class="logo-nav">
+            <svg viewBox="0 0 100 100">
+                <rect x="25" y="32" width="45" height="8" fill="currentColor"/>
+                <rect x="25" y="58" width="45" height="8" fill="currentColor"/>
+                <rect x="62" y="32" width="8" height="34" fill="currentColor"/>
+                <path d="M 64,18 L 27,82 L 34,86 L 71,22 Z" fill="currentColor"/>
+            </svg>
+            <div class="logo-title">Puro<span>Delito</span></div>
+        </a>
+        <nav>
+            <a href="#manifiesto">Manifiesto</a>
+            <a href="#carta">La Carta</a>
+            <a href="#coordenadas">Ubicación</a>
+        </nav>
+        <a href="#carta" class="nav-btn">Pedir Dvizio</a>
+    </header>
+
+    <section class="hero-container" id="inicio">
+        <div class="parallax-bg" id="hero-bg"></div>
+        <div class="grid-overlay"></div>
+        
+        <div class="hero-content animate__animated animate__fadeInUp">
+            <div class="hero-badge">El DELITO se sirve con pala</div>
+            <h1>
+                <span class="glitch-text">NUESTRO HELADO ES</span>
+                <span class="solid-text">PURO DELITO</span>
+            </h1>
+            <p class="hero-desc">Hacemos el helado tan extremadamente bueno que debería ser ilegal. Sin filtros. Sin tonterías. Solo helado de vicio en Marbella.</p>
+            <div class="hero-actions">
+                <a href="#carta"><button class="btn-primary">Ver la Carta</button></a>
+                <a href="https://www.google.com/maps?ll=36.514057,-4.876722&z=15&t=h&hl=en&gl=ES&mapclient=embed&cid=5229763706659184411"><button class="btn-secondary">Cómo llegar</button></a>
+            </div>
+        </div>
+    </section>
+
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span>SABORES DISRUPTIVOS — EL DELITO SE SIRVE CON PALA — PURO DELITO — EL DELITO SE SIRVE CON PALA — SABORES DISRUPTIVOS — EL DELITO SE SIRVE CON PALA — PURO DELITO — EL DELITO SE SIRVE CON PALA —</span>
+        </div>
+    </div>
+
+    <section class="section-padding" id="manifiesto">
+        <div class="manifesto-grid">
+            <div class="manifesto-text">
+                <h2><span>01. NUESTRO</span> MANIFIESTO</h2>
+                <p>No somos la típica heladería artesanal con fotos familiares en la pared. Nacimos en Marbella para romper el statu quo de los postres aburridos. Usamos marketing agresivo porque creemos ciegamente en lo que hacemos: un producto brutal, cremoso, gamberro y adictivo.</p>
+                <p>Cada tarrina, cada cono, cada batido es PURO DELITO y está diseñado para provocar un cortocircuito en tus papilas gustativas.</p>
+            </div>
+            <div class="manifesto-visual">
+                <video id="manifesto-video" src="./video.mp4" autoplay loop playsinline muted></video>
+                <div class="stamp-badge">100% DISRUPTIVO</div>
+                
+                <div class="video-custom-controls">
+                    <button id="btn-play-pause" class="video-btn" title="Reproducir/Pausar">
+                        <i class="fas fa-pause"></i>
+                    </button>
+                    <button id="btn-mute" class="video-btn" title="Activar/Desactivar sonido">
+                        <i class="fas fa-volume-mute"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding" id="carta" style="background-color: #0F0F0F;">
+        <div class="section-title-center">
+            <h2>NUESTRA<span>CARTA</span></h2>
+        </div>
+
+        <div class="menu-board">
+            <div class="menu-board-header">
+                <h3>PURO DELITO</h3>
+                <p style="color: #666; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px;">Selecciona tu arma del crimen</p>
+            </div>
+
+            <div class="menu-grid-sections">
+                <div class="menu-category-block">
+                    <div class="menu-category-title">Conos | Tarrinas</div>
+                    <div class="menu-item"><div class="item-name">Pequeño</div><div class="item-price">3,30 €</div></div>
+                    <div class="menu-item"><div class="item-name">Mediano</div><div class="item-price">4,00 €</div></div>
+                    <div class="menu-item"><div class="item-name">Grande</div><div class="item-price">5,00 €</div></div>
+                </div>
+
+                <div class="menu-category-block">
+                    <div class="menu-category-title">Batidos | Frappuccino</div>
+                    <div class="menu-item"><div class="item-name">Pequeño</div><div class="item-price">4,30 €</div></div>
+                    <div class="menu-item"><div class="item-name">Grande</div><div class="item-price">5,30 €</div></div>
+                    <div class="menu-item"><div class="item-name">Extra Nata</div><div class="item-price">0,50 €</div></div>
+                </div>
+
+                <div class="menu-category-block">
+                    <div class="menu-category-title">Granizadas</div>
+                    <div class="menu-item"><div class="item-name">Pequeña</div><div class="item-price">2,50 €</div></div>
+                    <div class="menu-item"><div class="item-name">Mediana</div><div class="item-price">3,20 €</div></div>
+                    <div class="menu-item"><div class="item-name">Grande</div><div class="item-price">3,90 €</div></div>
+                    <div class="menu-item"><div class="item-name">1 Litro</div><div class="item-price">7,00 €</div></div>
+                </div>
+
+                <div class="menu-category-block">
+                    <div class="menu-category-title">Para Llevar</div>
+                    <div class="menu-item"><div class="item-name">1/2 Litro</div><div class="item-price">9,00 €</div></div>
+                    <div class="menu-item"><div class="item-name">1 Litro</div><div class="item-price">17,00 €</div></div>
+                </div>
+            </div>
+
+            <div class="extra-box">
+                <div class="extra-item"><div class="extra-name">Extra Tarrina</div><div class="extra-price">+0,20 €</div></div>
+                <div class="extra-item"><div class="extra-name">Extra Cono</div><div class="extra-price">+0,20 €</div></div>
+                <div class="extra-item"><div class="extra-name">Extra Vaso</div><div class="extra-price">+0,10 €</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding" id="coordenadas">
+        <div class="grid-split">
+            <div class="hours-card">
+                <h2>HORARIO</h2>
+                <div class="hours-table">
+                    <div class="hours-row"><div class="day-name">Lunes</div><div class="time-range">15:00 – 00:30</div></div>
+                    <div class="hours-row"><div class="day-name">Martes</div><div class="time-range">15:00 – 00:30</div></div>
+                    <div class="hours-row"><div class="day-name">Miércoles</div><div class="time-range">15:00 – 00:30</div></div>
+                    <div class="hours-row"><div class="day-name">Jueves</div><div class="time-range">15:00 – 01:00</div></div>
+                    <div class="hours-row" style="border-left:3px solid var(--red); padding-left:10px; background:rgba(255,0,0,0.05);"><div class="day-name" style="color:var(--red);">Viernes</div><div class="time-range">14:00 – 01:30</div></div>
+                    <div class="hours-row" style="border-left:3px solid var(--red); padding-left:10px; background:rgba(255,0,0,0.05);"><div class="day-name" style="color:var(--red);">Sábado</div><div class="time-range">13:30 – 01:30</div></div>
+                    <div class="hours-row"><div class="day-name">Domingo</div><div class="time-range">13:30 – 01:00</div></div>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <div>
+                    <h2>ZONA DEL CRIMEN</h2>
+                    <p class="address-text">Av. General López Domínguez, 32H<br>29603 Marbella, Málaga</p>
+                </div>
+                <div>
+                    <div class="map-mock">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3603.4421908046847!2d-4.885223523911918!3d36.51138318392656!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd72d97cf2c9716b%3A0x4893da61faa69f1b!2sHelader%C3%ADa%20PURODELITO!5e1!3m2!1sen!2ses!4v1780394658595!5m2!1sen!2ses" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                    <a href="https://www.google.com/maps?ll=36.514057,-4.876722&z=15&t=h&hl=en&gl=ES&mapclient=embed&cid=5229763706659184411" target="_blank" class="btn-primary map-btn">Abrir Mapa</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">
+            <svg viewBox="0 0 100 100">
+                <rect x="25" y="32" width="45" height="8" fill="currentColor"/>
+                <rect x="25" y="58" width="45" height="8" fill="currentColor"/>
+                <rect x="62" y="32" width="8" height="34" fill="currentColor"/>
+                <path d="M 64,18 L 27,82 L 34,86 L 71,22 Z" fill="currentColor"/>
+            </svg>
+        </div>
+        <p class="footer-copy">© 2026 PURO DELITO</p>
+        <div style="flex-direction: row; justify-content: space-between; width: 100%; height: 50px; margin-top: 12px;">
+            <a href="https://www.instagram.com/purodelito/" style="margin-right: 7px; text-decoration: none; border: 1px solid #666; padding: 7px; color: #666; font-size: 12px;">IG</a>
+            <a href="https://www.facebook.com/purodelito/" style="margin-right: 7px; text-decoration: none; border: 1px solid #666; padding: 7px; color: #666; font-size: 12px;">FB</a>
+            <a href="https://www.tiktok.com/@purodelito" style="margin-right: 0px; text-decoration: none; border: 1px solid #666; padding: 7px; color: #666; font-size: 12px;">TIKTOK</a>
+        </div>
+        <p style="color: #666; font-size: 12px; margin-top: 10px;">Diseñado y construido por <a href="https://carlosmanso.es" style="text-decoration: none; color: #d28b8b;" target="_blank">carlosmanso.es</a></p>
+    </footer>
+
+    <script>
+        // Lógica del Preloader y manejo de Pop-up Automático inteligente
+        window.addEventListener('load', () => {
+            document.getElementById('preloader').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('preloader').style.visibility = 'hidden';
+                
+                // Muestra el anuncio automáticamente solo una vez por sesión de navegación
+                // if (!sessionStorage.getItem('newsShown')) {
+                //     setTimeout(() => {
+                //         document.getElementById('newsModal').classList.add('active');
+                //     }, 1200); // Salta un segundo después de quitarse el preloader
+                // }
+            }, 500);
+        });
+
+        // Eventos para controlar el Modal/Pop-up de noticias
+        const newsModal = document.getElementById('newsModal');
+        const closeNews = document.getElementById('closeNews');
+        const openNews = document.getElementById('openNews');
+
+        const hideModalFunc = () => {
+            newsModal.classList.remove('active');
+            // Al cerrarlo de primeras, marcamos que ya se le ha mostrado en esta sesión
+            sessionStorage.setItem('newsShown', 'true');
+        };
+
+        closeNews.addEventListener('click', hideModalFunc);
+        
+        // Permite abrirlo manualmente desde el botón de la esquina ("Última hora") siempre que se quiera
+        openNews.addEventListener('click', () => {
+            newsModal.classList.add('active');
+        });
+
+        // Cerrar si se hace click fuera de la caja de contenido
+        newsModal.addEventListener('click', (e) => {
+            if (e.target === newsModal) {
+                hideModalFunc();
+            }
+        });
+
+        // Efectos del scroll original
+        window.addEventListener('scroll', () => {
+            const scrollValue = window.scrollY;
+            document.getElementById('hero-bg').style.transform = `translate3d(0, ${scrollValue * 0.35}px, 0)`;
+            
+            if (scrollValue > 50) document.getElementById('navbar').classList.add('scrolled');
+            else document.getElementById('navbar').classList.remove('scrolled');
+        });
+
+        // --- MANEJO DEL VIDEO Y CONTROLES CUSTOM ---
+        const video = document.getElementById('manifesto-video');
+        const btnPlayPause = document.getElementById('btn-play-pause');
+        const btnMute = document.getElementById('btn-mute');
+
+        btnPlayPause.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                btnPlayPause.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                video.pause();
+                btnPlayPause.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        });
+
+        btnMute.addEventListener('click', () => {
+            if (video.muted) {
+                video.muted = false;
+                btnMute.innerHTML = '<i class="fas fa-volume-up"></i>';
+            } else {
+                video.muted = true;
+                btnMute.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            }
+        });
+    </script>
+</body>
+</html>
